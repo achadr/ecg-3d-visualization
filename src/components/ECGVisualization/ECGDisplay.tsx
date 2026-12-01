@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { ECGStreamingChart } from './ECGStreamingChart';
 import { ECGStreamControls } from './ECGStreamControls';
 import type { ECGPoint } from '../../types/ecg';
@@ -34,8 +34,8 @@ export const ECGDisplay: React.FC<ECGDisplayProps> = ({
   const bufferSize = buffer.length;
   const [isMinimized, setIsMinimized] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(true); // true = green/black, false = red/white
-  const containerRef = useRef<HTMLDivElement>(null);
-  const containerWidth = useElementWidth(containerRef, ECG_CHART_CONFIG.WIDTH);
+  // Callback ref: measuring starts when the strip appears, also after a desktop → phone switch
+  const [containerRef, containerWidth] = useElementWidth<HTMLDivElement>(ECG_CHART_CONFIG.WIDTH);
 
   if (compact) {
     // The chart fills the strip: container width minus the strip and chart-wrapper paddings
@@ -121,6 +121,8 @@ export const ECGDisplay: React.FC<ECGDisplayProps> = ({
               background: isDarkTheme ? '#000000' : '#ffffff',
               borderRadius: '4px',
               padding: `${ECG_CHART_WRAPPER_PADDING_PX}px`,
+              // Safety net: the chart never draws outside the strip
+              overflow: 'hidden',
             }}>
               <ECGStreamingChart
                 data={buffer}

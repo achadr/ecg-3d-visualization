@@ -4,6 +4,7 @@ import { ReactNode } from 'react'
 import type { ElectrophysiologyPoint } from '../types/electrophysiology'
 import HeartMesh from './HeartMesh'
 import DataPointCloud from './DataPointCloud'
+import CameraFit from './CameraFit'
 import { getCameraDistance } from '../utils/camera'
 import {
   CAMERA_FOV,
@@ -80,6 +81,9 @@ function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hovered
         enableDamping={true}
         dampingFactor={ORBIT_DAMPING_FACTOR}
       />
+
+      {/* Keeps the heart's width in view when the screen size or orientation changes */}
+      <CameraFit />
 
       {/* Heart mesh - stylized icosahedron */}
       <HeartMesh />

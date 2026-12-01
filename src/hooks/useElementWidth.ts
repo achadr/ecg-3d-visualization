@@ -1,17 +1,25 @@
-import { useLayoutEffect, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useState } from 'react'
 
 /**
- * Returns the current content width of an element, in whole pixels.
- * Follows resizes with a ResizeObserver when the browser has one.
+ * Measures the content width of an element, in whole pixels, and follows its resizes
+ * with a ResizeObserver when the browser has one.
  *
- * @param ref - The element to measure
- * @param fallback - Width returned before the first measure (or when the element has no width)
+ * Returns a callback ref to put on the element: measuring starts whenever the element
+ * appears, even if it mounts later than the component (e.g. when the layout switches
+ * from desktop to phone after the page has loaded).
+ *
+ * @param fallback - Width returned while no element is attached (or when it has no width)
+ * @returns [ref, width]
  */
-export function useElementWidth(ref: RefObject<HTMLElement | null>, fallback: number): number {
+export function useElementWidth<T extends HTMLElement = HTMLElement>(
+  fallback: number
+): [(element: T | null) => void, number] {
+  const [element, setElement] = useState<T | null>(null)
   const [width, setWidth] = useState(fallback)
 
+  const ref = useCallback((node: T | null) => setElement(node), [])
+
   useLayoutEffect(() => {
-    const element = ref.current
     if (!element) return
 
     const measure = () => {
@@ -24,7 +32,7 @@ export function useElementWidth(ref: RefObject<HTMLElement | null>, fallback: nu
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [ref, fallback])
+  }, [element, fallback])
 
-  return width
+  return [ref, width]
 }

@@ -84,4 +84,19 @@ describe('ECGDisplay', () => {
     await user.click(screen.getByRole('button', { name: 'Expand' }))
     expect(screen.getByRole('progressbar')).toBeInTheDocument()
   })
+
+  it('sizes the chart to the strip after a desktop → phone switch (no overflow)', () => {
+    // The strip measures 363 px: chart = 363 − 2 × 6 (strip padding) − 2 × 6 (chart padding)
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 363 })
+    try {
+      const props = baseProps()
+      const { rerender } = render(<ECGDisplay {...props} />)
+      expect(lastOptions().width).toBe(610)
+
+      rerender(<ECGDisplay {...props} compact />)
+      expect(lastOptions().width).toBe(339)
+    } finally {
+      delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
+    }
+  })
 })
