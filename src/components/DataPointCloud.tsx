@@ -4,6 +4,7 @@ import { generateElectrophysiologyPoint, getIndicatorColorFromIndex } from '../u
 import useDataStream from '../hooks/useDataStream'
 import DataPoint from './DataPoint'
 import LivePointsInstanced from './LivePointsInstanced'
+import TapToSelect from './TapToSelect'
 import {
   LIVE_POINTS_COUNT,
   DEFAULT_POINT_SCALE,
@@ -31,6 +32,8 @@ interface DataPointCloudProps {
   selectedPoint?: ElectrophysiologyPoint | null
   hoveredPoint?: ElectrophysiologyPoint | null
   pinnedPoints?: ElectrophysiologyPoint[]
+  /** Touch screens: a tap selects the nearest live point within a tolerance radius */
+  tapToSelect?: boolean
 }
 
 /**
@@ -42,7 +45,7 @@ interface DataPointCloudProps {
  * Uses useDataStream hook to separate data logic from rendering
  * Automatically starts streaming on mount
  */
-function DataPointCloud({ onSelectPoint, onHoverPoint, selectedPoint = null, hoveredPoint = null, pinnedPoints = [] }: DataPointCloudProps) {
+function DataPointCloud({ onSelectPoint, onHoverPoint, selectedPoint = null, hoveredPoint = null, pinnedPoints = [], tapToSelect = false }: DataPointCloudProps) {
   // Use custom hook for data streaming (separates logic from rendering)
   const { data: livePoints, startStream } = useDataStream(generateElectrophysiologyPoint)
 
@@ -142,6 +145,7 @@ function DataPointCloud({ onSelectPoint, onHoverPoint, selectedPoint = null, hov
         onSelect={onSelectPoint}
         onHover={onHoverPoint}
       />
+      {tapToSelect && <TapToSelect points={filteredLivePoints} onSelect={onSelectPoint} />}
       {renderedHoveredPoint}
       {renderedSelectedPoint}
       {renderedPinnedPoints}

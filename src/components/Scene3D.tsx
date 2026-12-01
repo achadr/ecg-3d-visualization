@@ -32,9 +32,11 @@ interface Scene3DProps {
   selectedPoint?: ElectrophysiologyPoint | null
   hoveredPoint?: ElectrophysiologyPoint | null
   pinnedPoints?: ElectrophysiologyPoint[]
+  /** Touch screens: a tap selects the nearest live point within a tolerance radius */
+  tapToSelect?: boolean
 }
 
-function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hoveredPoint, pinnedPoints }: Scene3DProps) {
+function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hoveredPoint, pinnedPoints, tapToSelect = false }: Scene3DProps) {
   return (
     <Canvas
       camera={{
@@ -89,6 +91,7 @@ function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hovered
         selectedPoint={selectedPoint}
         hoveredPoint={hoveredPoint}
         pinnedPoints={pinnedPoints}
+        tapToSelect={tapToSelect}
       />
 
       {/* Scene content */}

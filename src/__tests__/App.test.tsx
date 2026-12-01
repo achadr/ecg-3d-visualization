@@ -19,6 +19,7 @@ type SceneProps = {
   onSelectPoint?: (point: ElectrophysiologyPoint) => void
   onHoverPoint?: (point: ElectrophysiologyPoint | null) => void
   hoveredPoint?: ElectrophysiologyPoint | null
+  tapToSelect?: boolean
 }
 const scene = vi.hoisted(() => ({ props: {} as SceneProps }))
 vi.mock('../components/Scene3D', () => ({
@@ -103,5 +104,16 @@ describe('App layout', () => {
     render(<App />)
     act(() => scene.props.onHoverPoint?.(point))
     expect(scene.props.hoveredPoint).toBeNull()
+  })
+
+  it('turns on tap-to-select (nearest point) on touch screens only', () => {
+    mockMedia([TOUCH_MEDIA_QUERY])
+    const { unmount } = render(<App />)
+    expect(scene.props.tapToSelect).toBe(true)
+    unmount()
+
+    mockMedia([])
+    render(<App />)
+    expect(scene.props.tapToSelect).toBe(false)
   })
 })

@@ -63,6 +63,7 @@ function App() {
         selectedPoint={selectedPoint}
         hoveredPoint={hoveredPoint}
         pinnedPoints={pinnedPoints}
+        tapToSelect={isTouch}
       />
       <ECGDisplay
         buffer={ecgBuffer}

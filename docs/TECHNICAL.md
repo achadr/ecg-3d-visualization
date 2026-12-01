@@ -17,7 +17,7 @@ A React prototype for medical visualization: a 3D cloud of electrophysiology poi
 - Vitest 4.0.7
 - React Testing Library 16.3.0
 - Happy-DOM 20.0.10
-- 124 unit tests
+- 136 unit tests
 
 ## Architecture
 
@@ -288,13 +288,14 @@ Two media queries drive it (`src/constants/layout.ts`, `src/hooks/useMediaQuery.
   - The selected point opens in a bottom sheet (`CoordinatesDisplay variant="sheet"`) with Pin / Deselect buttons 44 px high.
   - Pinned points become a row of chips (`PinnedPointsDisplay variant="chips"`). Tapping a chip opens its details above the row; ✕ unpins it.
 - **Touch** (`(hover: none) and (pointer: coarse)`): there is no hover, and a tap fires pointer-over without a reliable pointer-out. `usePointSelection({ hoverEnabled: false })` ignores hover, so a tap selects the point, which freezes it like on desktop.
+- **Tap tolerance**: a live point is about 6 px wide on a phone and moves every second. `TapToSelect` (rendered only on touch screens) listens to taps on the canvas: a press that moves less than 10 px and lasts less than 500 ms is a tap (a longer move still rotates the heart), and it selects the live point whose screen position is nearest to the finger, within 22 px (half a 44 px touch target). The logic is in `utils/tapSelection.ts` (`isTap`, `findNearestToTap`, `ndcToScreen`).
 - **Camera fit**: the field of view is vertical, so a portrait screen shows less width. `getCameraDistance(aspect)` moves the camera back just enough to keep 2.4 scene units of half-width visible (about 11.2 instead of 8 on a 375 × 812 screen). On landscape screens it stays at 8.
 
 The desktop layout is unchanged.
 
 ## Tests
 
-124 tests covering:
+136 tests covering:
 - Point selection, including touch (32 tests)
 - Data generation (24 tests)
 - Streaming hook (11 tests)
@@ -307,7 +308,8 @@ The desktop layout is unchanged.
 - Camera fit (4 tests)
 - `useElementWidth` (3 tests)
 - ECG chart, including the compact phone options (6 tests)
-- `App`: phone vs desktop layout, tap, pin and deselect through the whole app (5 tests)
+- `App`: phone vs desktop layout, tap, pin and deselect through the whole app, tap-to-select on touch only (6 tests)
+- Tap selection: tap vs drag, nearest point within the radius, screen projection (11 tests)
 
 ### Coverage report
 
