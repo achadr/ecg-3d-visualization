@@ -22,3 +22,21 @@ body {
 canvas {
   display: block;
 }
+
+/* === Phone: point sheet and pinned chips stacked at the bottom of the screen === */
+.mobile-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+/* Without a sheet, keep the chips off the screen edge */
+.mobile-bottom > .pinned-chips-container:last-child {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}

@@ -2,6 +2,17 @@ import { useState, useCallback } from 'react'
 import type { ElectrophysiologyPoint } from '../types/electrophysiology'
 
 /**
+ * Options for usePointSelection hook
+ */
+export interface UsePointSelectionOptions {
+  /**
+   * Hover-to-freeze is on (mouse). Set to false on touch screens:
+   * hover events are then ignored and a tap selects the point. Default: true
+   */
+  hoverEnabled?: boolean
+}
+
+/**
  * Return type for usePointSelection hook
  */
 export interface UsePointSelectionReturn {
@@ -32,9 +43,12 @@ export interface UsePointSelectionReturn {
  *
  * @example
  */
-export function usePointSelection(): UsePointSelectionReturn {
+export function usePointSelection(options: UsePointSelectionOptions = {}): UsePointSelectionReturn {
+  const { hoverEnabled = true } = options
   const [selectedPoint, setSelectedPoint] = useState<ElectrophysiologyPoint | null>(null)
-  const [hoveredPoint, setHoveredPoint] = useState<ElectrophysiologyPoint | null>(null)
+  const [hoveredState, setHoveredPoint] = useState<ElectrophysiologyPoint | null>(null)
+  // Without hover (touch screens), a hover left over from a tap is never shown
+  const hoveredPoint = hoverEnabled ? hoveredState : null
   const [pinnedPoints, setPinnedPoints] = useState<ElectrophysiologyPoint[]>([])
 
   /**
@@ -70,9 +84,15 @@ export function usePointSelection(): UsePointSelectionReturn {
    * Hovered points are temporarily frozen on mouse hover
    * Pass null to clear the hover state
    */
-  const handleHoverPoint = useCallback((point: ElectrophysiologyPoint | null) => {
-    setHoveredPoint(point)
-  }, [])
+  const handleHoverPoint = useCallback(
+    (point: ElectrophysiologyPoint | null) => {
+      // On touch screens a tap also fires pointer-over and pointer-out may never come:
+      // hover is ignored there, the tap selects (and so freezes) the point instead
+      if (!hoverEnabled) return
+      setHoveredPoint(point)
+    },
+    [hoverEnabled]
+  )
 
   /**
    * Pin the currently selected point

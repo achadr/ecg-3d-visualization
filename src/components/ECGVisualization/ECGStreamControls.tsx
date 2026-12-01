@@ -8,7 +8,25 @@ interface ECGStreamControlsProps {
   bufferSize: number;
   maxBufferSize: number;
   progress: number;
+  /** 'column' (desktop, default): vertical stack with status. 'row': compact icon buttons only (phone). */
+  layout?: 'column' | 'row';
 }
+
+const rowButtonStyle = (disabled: boolean): React.CSSProperties => ({
+  width: '34px',
+  height: '34px',
+  fontSize: '14px',
+  border: '1px solid #ddd',
+  borderRadius: '4px',
+  background: disabled ? '#f5f5f5' : '#fff',
+  color: '#333',
+  opacity: disabled ? 0.5 : 1,
+  cursor: disabled ? 'not-allowed' : 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: 0,
+});
 
 export const ECGStreamControls: React.FC<ECGStreamControlsProps> = ({
   isStreaming,
@@ -17,8 +35,20 @@ export const ECGStreamControls: React.FC<ECGStreamControlsProps> = ({
   onReset,
   bufferSize,
   maxBufferSize,
-  progress
+  progress,
+  layout = 'column'
 }) => {
+  if (layout === 'row') {
+    // Phone: the three controls fit in the header row; status is shown by the parent
+    return (
+      <div style={{ display: 'flex', gap: '4px' }}>
+        <button onClick={onStart} disabled={isStreaming} aria-label="Start" title="Start Monitoring" style={rowButtonStyle(isStreaming)}>▶</button>
+        <button onClick={onStop} disabled={!isStreaming} aria-label="Pause" title="Pause" style={rowButtonStyle(!isStreaming)}>⏸</button>
+        <button onClick={onReset} aria-label="Reset" title="Reset" style={rowButtonStyle(false)}>↻</button>
+      </div>
+    );
+  }
+
   return (
     <div style={{
       padding: '10px',

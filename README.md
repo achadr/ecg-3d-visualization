@@ -30,7 +30,8 @@ The ECG chart got the same treatment: it is updated in place instead of being re
 
 - **60 fps** for the 3D view and the ECG together
 - **500 Hz** ECG: batches of 50 samples every 100 ms, kept in a 2-second ring buffer (no memory growth)
-- **84 unit tests** (Vitest) on the business logic: point generation, tissue classification, voltage-to-colour, streaming, point selection
+- **Works on a phone**: below 768 px the ECG becomes a full-width strip, point details open in a bottom sheet, and pinned points become chips. On touch screens a tap selects (and freezes) the nearest point within 22 px of the finger, since there is no hover and a point is only about 6 px wide.
+- **138 unit tests** (Vitest) on the business logic: point generation, tissue classification, voltage-to-colour, streaming, point selection, phone layout and touch
 - **3 tissue types** by voltage: scar (< 0.5 mV), border zone (0.5–1.5 mV), healthy (≥ 1.5 mV)
 
 ## What I'd do next
@@ -48,7 +49,7 @@ npm run dev     # http://localhost:5173
 npm test        # Vitest
 ```
 
-In the app: click **Start** on the ECG monitor, then hover, click and pin points on the heart.
+In the app: click **Start** on the ECG monitor, then hover, click and pin points on the heart. On a phone: tap a point, then **Pin** or **Deselect** it from the bottom sheet.
 
 ## More details
 

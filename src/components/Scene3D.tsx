@@ -4,8 +4,9 @@ import { ReactNode } from 'react'
 import type { ElectrophysiologyPoint } from '../types/electrophysiology'
 import HeartMesh from './HeartMesh'
 import DataPointCloud from './DataPointCloud'
+import CameraFit from './CameraFit'
+import { getCameraDistance } from '../utils/camera'
 import {
-  CAMERA_POSITION_Z,
   CAMERA_FOV,
   AMBIENT_LIGHT_INTENSITY,
   MAIN_LIGHT_POSITION,
@@ -32,13 +33,16 @@ interface Scene3DProps {
   selectedPoint?: ElectrophysiologyPoint | null
   hoveredPoint?: ElectrophysiologyPoint | null
   pinnedPoints?: ElectrophysiologyPoint[]
+  /** Touch screens: a tap selects the nearest live point within a tolerance radius */
+  tapToSelect?: boolean
 }
 
-function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hoveredPoint, pinnedPoints }: Scene3DProps) {
+function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hoveredPoint, pinnedPoints, tapToSelect = false }: Scene3DProps) {
   return (
     <Canvas
       camera={{
-        position: [0, 0, CAMERA_POSITION_Z],
+        // Moved back on narrow portrait screens so the heart is not cut on the sides
+        position: [0, 0, getCameraDistance(window.innerWidth / window.innerHeight)],
         fov: CAMERA_FOV
       }}
       style={{ width: '100vw', height: '100vh' }}
@@ -78,6 +82,9 @@ function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hovered
         dampingFactor={ORBIT_DAMPING_FACTOR}
       />
 
+      {/* Keeps the heart's width in view when the screen size or orientation changes */}
+      <CameraFit />
+
       {/* Heart mesh - stylized icosahedron */}
       <HeartMesh />
 
@@ -88,6 +95,7 @@ function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hovered
         selectedPoint={selectedPoint}
         hoveredPoint={hoveredPoint}
         pinnedPoints={pinnedPoints}
+        tapToSelect={tapToSelect}
       />
 
       {/* Scene content */}

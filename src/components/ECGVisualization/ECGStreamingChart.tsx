@@ -11,6 +11,8 @@ interface ECGStreamingChartProps {
   width?: number;
   height?: number;
   isDarkTheme?: boolean;
+  /** Phone strip: no legend, no axis titles, thin x axis */
+  compact?: boolean;
 }
 
 /** Converts the buffer into the column format uPlot expects ([x values, y values]). */
@@ -20,15 +22,20 @@ function toAlignedData(points: ECGPoint[]): uPlot.AlignedData {
   return [points.map(d => d.timestamp), points.map(d => d.value)];
 }
 
-function buildOptions(width: number, height: number, isLive: boolean, isDarkTheme: boolean): uPlot.Options {
+export function buildOptions(width: number, height: number, isLive: boolean, isDarkTheme: boolean, compact = false): uPlot.Options {
   // Theme colors
   const lineColor = '#e74c3c';
   const gridColor = isDarkTheme ? '#2a1a1a' : '#e0e0e0';
   const textColor = isDarkTheme ? '#e74c3c' : '#333333';
 
+  // Phone strip: no legend and no axis titles, so the small height goes to the trace itself
+  const xAxisLabel = compact ? {} : { label: "Time (s)", labelSize: 20 };
+  const yAxisLabel = compact ? { size: 32 } : { label: "Voltage (mV)", labelSize: 20 };
+
   return {
     width,
     height,
+    legend: { show: !compact },
     cursor: {
       drag: { x: false, y: false },
       points: { show: false }
@@ -55,8 +62,9 @@ function buildOptions(width: number, height: number, isLive: boolean, isDarkThem
       {
         grid: { show: true, stroke: gridColor, width: 1 },
         ticks: { show: !isLive, size: 5, stroke: textColor },
-        label: "Time (s)",
-        labelSize: 20,
+        ...xAxisLabel,
+        // Phone: the x axis only needs room for its tick values, and none while live
+        ...(compact ? { size: isLive ? 6 : 24 } : {}),
         font: "10px Arial",
         stroke: textColor,
         values: isLive ? () => [] : undefined, // Hide time tick values when live (they move)
@@ -64,8 +72,7 @@ function buildOptions(width: number, height: number, isLive: boolean, isDarkThem
       {
         grid: { show: true, stroke: gridColor, width: 1 },
         ticks: { show: true, size: 5, stroke: textColor },
-        label: "Voltage (mV)",
-        labelSize: 20,
+        ...yAxisLabel,
         font: "10px Arial",
         stroke: textColor,
         // Keep voltage values visible always
@@ -79,7 +86,8 @@ export const ECGStreamingChart: React.FC<ECGStreamingChartProps> = ({
   isLive = false,
   width = ECG_CHART_CONFIG.WIDTH,
   height = ECG_CHART_CONFIG.HEIGHT,
-  isDarkTheme = true
+  isDarkTheme = true,
+  compact = false
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const plotRef = useRef<uPlot | null>(null);
@@ -92,7 +100,7 @@ export const ECGStreamingChart: React.FC<ECGStreamingChartProps> = ({
     if (!chartRef.current) return;
 
     const plot = new uPlot(
-      buildOptions(width, height, isLive, isDarkTheme),
+      buildOptions(width, height, isLive, isDarkTheme, compact),
       toAlignedData(dataRef.current),
       chartRef.current
     );
@@ -102,7 +110,7 @@ export const ECGStreamingChart: React.FC<ECGStreamingChartProps> = ({
       plot.destroy();
       plotRef.current = null;
     };
-  }, [width, height, isLive, isDarkTheme]);
+  }, [width, height, isLive, isDarkTheme, compact]);
 
   // Push new samples into the existing chart, at most once per animation frame (~60 FPS).
   useEffect(() => {

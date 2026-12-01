@@ -10,6 +10,8 @@ import {
 interface PointDataDisplayProps {
   point: ElectrophysiologyPoint
   labelColor?: string
+  /** Phone layout: the three coordinates share one row */
+  compact?: boolean
 }
 
 /**
@@ -20,7 +22,31 @@ interface PointDataDisplayProps {
  * @param point - The point to display
  * @param labelColor - Optional color for labels (used in pinned points)
  */
-function PointDataDisplay({ point, labelColor }: PointDataDisplayProps) {
+function PointDataDisplay({ point, labelColor, compact = false }: PointDataDisplayProps) {
+  if (compact) {
+    // Phone: type, voltage and the three coordinates on one line, to keep the bottom sheet short
+    const labelStyle = labelColor ? { color: labelColor } : undefined
+    const { x, y, z } = point.position
+    return (
+      <>
+        <div className="coord-row">
+          <span className="label" style={labelStyle}>Type:</span>
+          <span className="value">{point.type}</span>
+        </div>
+        <div className="coord-row">
+          <span className="label" style={labelStyle}>Voltage:</span>
+          <span className="value">{point.voltage.toFixed(VOLTAGE_DECIMAL_PLACES)} mV</span>
+        </div>
+        <div className="coord-row">
+          <span className="label" style={labelStyle}>x y z:</span>
+          <span className="value">
+            {[x, y, z].map((v) => v.toFixed(COORDINATE_DECIMAL_PLACES)).join(' · ')}
+          </span>
+        </div>
+      </>
+    )
+  }
+
   return (
     <>
       <div className="coord-row">
