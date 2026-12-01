@@ -4,8 +4,8 @@ import { ReactNode } from 'react'
 import type { ElectrophysiologyPoint } from '../types/electrophysiology'
 import HeartMesh from './HeartMesh'
 import DataPointCloud from './DataPointCloud'
+import { getCameraDistance } from '../utils/camera'
 import {
-  CAMERA_POSITION_Z,
   CAMERA_FOV,
   AMBIENT_LIGHT_INTENSITY,
   MAIN_LIGHT_POSITION,
@@ -38,7 +38,8 @@ function Scene3D({ children, onSelectPoint, onHoverPoint, selectedPoint, hovered
   return (
     <Canvas
       camera={{
-        position: [0, 0, CAMERA_POSITION_Z],
+        // Moved back on narrow portrait screens so the heart is not cut on the sides
+        position: [0, 0, getCameraDistance(window.innerWidth / window.innerHeight)],
         fov: CAMERA_FOV
       }}
       style={{ width: '100vw', height: '100vh' }}

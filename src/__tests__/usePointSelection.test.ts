@@ -585,4 +585,69 @@ describe('usePointSelection', () => {
       expect(result.current.hoveredPoint).toEqual(mockPoint)
     })
   })
+
+  describe('Touch screens (hoverEnabled: false)', () => {
+    it('ignores hover: a tap fires pointer-over but must not freeze a hovered point', () => {
+      const { result } = renderHook(() => usePointSelection({ hoverEnabled: false }))
+      const point = createMockPoint(1)
+
+      act(() => {
+        result.current.handleHoverPoint(point)
+      })
+      expect(result.current.hoveredPoint).toBeNull()
+    })
+
+    it('a tap selects the point (frozen) and the sheet can pin or deselect it', () => {
+      const { result } = renderHook(() => usePointSelection({ hoverEnabled: false }))
+      const point = createMockPoint(1)
+
+      // Tap = click: the point is selected
+      act(() => {
+        result.current.handleSelectPoint(point)
+      })
+      expect(result.current.selectedPoint).toEqual(point)
+
+      // Pin from the bottom sheet
+      act(() => {
+        result.current.handlePinPoint()
+      })
+      expect(result.current.pinnedPoints).toEqual([point])
+      expect(result.current.selectedPoint).toBeNull()
+
+      // Tap another point, then Deselect from the sheet
+      const other = createMockPoint(2)
+      act(() => {
+        result.current.handleSelectPoint(other)
+      })
+      act(() => {
+        result.current.handleDeselectPoint()
+      })
+      expect(result.current.selectedPoint).toBeNull()
+      expect(result.current.pinnedPoints).toEqual([point])
+    })
+
+    it('hides a hover left over when the device switches to touch', () => {
+      const point = createMockPoint(1)
+      const { result, rerender } = renderHook(
+        ({ hoverEnabled }) => usePointSelection({ hoverEnabled }),
+        { initialProps: { hoverEnabled: true } }
+      )
+      act(() => {
+        result.current.handleHoverPoint(point)
+      })
+      expect(result.current.hoveredPoint).toEqual(point)
+
+      rerender({ hoverEnabled: false })
+      expect(result.current.hoveredPoint).toBeNull()
+    })
+
+    it('keeps hover on by default (mouse)', () => {
+      const { result } = renderHook(() => usePointSelection())
+      const point = createMockPoint(1)
+      act(() => {
+        result.current.handleHoverPoint(point)
+      })
+      expect(result.current.hoveredPoint).toEqual(point)
+    })
+  })
 })

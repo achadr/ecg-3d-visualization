@@ -1,7 +1,13 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ECGStreamingChart } from './ECGStreamingChart';
 import { ECGStreamControls } from './ECGStreamControls';
 import type { ECGPoint } from '../../types/ecg';
+import { useElementWidth } from '../../hooks/useElementWidth';
+import { ECG_CHART_CONFIG } from '../../constants/ecgStreamingConfig';
+import { ECG_CHART_WRAPPER_PADDING_PX, MOBILE_ECG_CHART_HEIGHT } from '../../constants/layout';
+
+/** Outer padding of the monitor in the phone layout */
+const COMPACT_PADDING_PX = 6;
 
 interface ECGDisplayProps {
   buffer: ECGPoint[];
@@ -11,6 +17,8 @@ interface ECGDisplayProps {
   onStop: () => void;
   onReset: () => void;
   maxBufferSize: number;
+  /** Phone layout: full-width strip, controls in the header row, chart sized to the screen */
+  compact?: boolean;
 }
 
 export const ECGDisplay: React.FC<ECGDisplayProps> = ({
@@ -20,14 +28,135 @@ export const ECGDisplay: React.FC<ECGDisplayProps> = ({
   onStart,
   onStop,
   onReset,
-  maxBufferSize
+  maxBufferSize,
+  compact = false
 }) => {
   const bufferSize = buffer.length;
   const [isMinimized, setIsMinimized] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(true); // true = green/black, false = red/white
+  const containerRef = useRef<HTMLDivElement>(null);
+  const containerWidth = useElementWidth(containerRef, ECG_CHART_CONFIG.WIDTH);
+
+  if (compact) {
+    // The chart fills the strip: container width minus the strip and chart-wrapper paddings
+    const chartWidth = Math.max(0, containerWidth - 2 * COMPACT_PADDING_PX - 2 * ECG_CHART_WRAPPER_PADDING_PX);
+    const iconButton: React.CSSProperties = {
+      width: '34px',
+      height: '34px',
+      background: 'transparent',
+      border: '1px solid #ddd',
+      borderRadius: '4px',
+      cursor: 'pointer',
+      fontSize: '14px',
+      color: '#666',
+      padding: 0,
+      lineHeight: 1,
+    };
+
+    return (
+      <div
+        ref={containerRef}
+        data-testid="ecg-monitor"
+        data-layout="compact"
+        style={{
+          position: 'fixed',
+          top: `${COMPACT_PADDING_PX}px`,
+          left: `${COMPACT_PADDING_PX}px`,
+          right: `${COMPACT_PADDING_PX}px`,
+          zIndex: 100,
+          background: 'rgba(255, 255, 255, 0.97)',
+          borderRadius: '8px',
+          padding: `${COMPACT_PADDING_PX}px`,
+          boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <h3 style={{
+            margin: 0,
+            flex: 1,
+            minWidth: 0,
+            fontSize: '13px',
+            fontWeight: 600,
+            color: '#333',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            whiteSpace: 'nowrap',
+          }}>
+            {isStreaming && <span style={{ color: '#e74c3c', fontSize: '10px' }}>●</span>}
+            ECG Monitor
+          </h3>
+          <ECGStreamControls
+            layout="row"
+            isStreaming={isStreaming}
+            onStart={onStart}
+            onStop={onStop}
+            onReset={onReset}
+            bufferSize={bufferSize}
+            maxBufferSize={maxBufferSize}
+            progress={progress}
+          />
+          <button
+            onClick={() => setIsDarkTheme(!isDarkTheme)}
+            style={iconButton}
+            title={isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+            aria-label={isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          >
+            {isDarkTheme ? '☀' : '🌙'}
+          </button>
+          <button
+            onClick={() => setIsMinimized(!isMinimized)}
+            style={iconButton}
+            title={isMinimized ? 'Expand' : 'Minimize'}
+            aria-label={isMinimized ? 'Expand' : 'Minimize'}
+          >
+            {isMinimized ? '□' : '−'}
+          </button>
+        </div>
+
+        {!isMinimized && (
+          <>
+            <div style={{
+              marginTop: '6px',
+              background: isDarkTheme ? '#000000' : '#ffffff',
+              borderRadius: '4px',
+              padding: `${ECG_CHART_WRAPPER_PADDING_PX}px`,
+            }}>
+              <ECGStreamingChart
+                data={buffer}
+                isLive={isStreaming}
+                width={chartWidth}
+                height={MOBILE_ECG_CHART_HEIGHT}
+                isDarkTheme={isDarkTheme}
+                compact
+              />
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Buffer"
+              aria-valuenow={Math.round(progress)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              style={{ height: '3px', background: '#e0e0e0', borderRadius: '2px', marginTop: '6px', overflow: 'hidden' }}
+            >
+              <div style={{
+                width: `${progress}%`,
+                height: '100%',
+                background: isStreaming ? '#e74c3c' : '#95a5a6',
+                transition: 'width 0.1s linear',
+              }} />
+            </div>
+            <div style={{ fontSize: '11px', color: '#666', textAlign: 'right', marginTop: '2px' }}>
+              {bufferSize} / {maxBufferSize} · {progress.toFixed(0)}%
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div style={{
+    <div data-testid="ecg-monitor" style={{
       position: 'fixed',
       top: '10px',
       left: '50%',

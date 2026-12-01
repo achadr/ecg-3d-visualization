@@ -17,15 +17,16 @@ A React prototype for medical visualization: a 3D cloud of electrophysiology poi
 - Vitest 4.0.7
 - React Testing Library 16.3.0
 - Happy-DOM 20.0.10
-- 84 unit tests
+- 124 unit tests
 
 ## Architecture
 
 ```
 src/
 ├── components/         React / Three.js components
-├── hooks/              Custom hooks (useDataStream, usePointSelection, useECGStreamingSimulator)
-├── utils/              Data generators
+├── hooks/              Custom hooks (useDataStream, usePointSelection, useECGStreamingSimulator,
+│                       useMediaQuery, useElementWidth)
+├── utils/              Data generators, camera fit
 ├── constants/          Configuration constants
 ├── types/              TypeScript definitions
 └── __tests__/          Test suite
@@ -278,15 +279,35 @@ npm run build
 
 Builds into `/dist`.
 
+## Phone and touch
+
+Two media queries drive it (`src/constants/layout.ts`, `src/hooks/useMediaQuery.ts`):
+
+- **Phone layout** below 768 px (`(max-width: 767px)`):
+  - The ECG monitor becomes a full-width strip at the top. Start / Pause / Reset, theme and minimize sit in its header row (34 px buttons), and a thin bar shows the buffer. The chart's width follows the strip (`useElementWidth`, a `ResizeObserver`) and its height is 120 px. In the strip the chart drops its legend and axis titles (`buildOptions(..., compact)`) so the 120 px go to the trace.
+  - The selected point opens in a bottom sheet (`CoordinatesDisplay variant="sheet"`) with Pin / Deselect buttons 44 px high.
+  - Pinned points become a row of chips (`PinnedPointsDisplay variant="chips"`). Tapping a chip opens its details above the row; ✕ unpins it.
+- **Touch** (`(hover: none) and (pointer: coarse)`): there is no hover, and a tap fires pointer-over without a reliable pointer-out. `usePointSelection({ hoverEnabled: false })` ignores hover, so a tap selects the point, which freezes it like on desktop.
+- **Camera fit**: the field of view is vertical, so a portrait screen shows less width. `getCameraDistance(aspect)` moves the camera back just enough to keep 2.4 scene units of half-width visible (about 11.2 instead of 8 on a 375 × 812 screen). On landscape screens it stays at 8.
+
+The desktop layout is unchanged.
+
 ## Tests
 
-84 tests covering:
-- Point selection (28 tests)
+124 tests covering:
+- Point selection, including touch (32 tests)
 - Data generation (24 tests)
 - Streaming hook (11 tests)
 - `DataPoint` component (10 tests, non-regression)
-- `PointDataDisplay` component (8 tests)
-- ECG chart (3 tests)
+- `PointDataDisplay` component (9 tests)
+- `PinnedPointsDisplay`: desktop panels and phone chips (6 tests)
+- `ECGDisplay`: desktop and phone layouts, controls (5 tests)
+- `useMediaQuery`: breakpoint and touch queries (5 tests)
+- `CoordinatesDisplay`: panel and bottom sheet (4 tests)
+- Camera fit (4 tests)
+- `useElementWidth` (3 tests)
+- ECG chart, including the compact phone options (6 tests)
+- `App`: phone vs desktop layout, tap, pin and deselect through the whole app (5 tests)
 
 ### Coverage report
 

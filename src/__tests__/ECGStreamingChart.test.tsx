@@ -17,7 +17,7 @@ const uplotMock = vi.hoisted(() => {
 vi.mock('uplot', () => ({ default: uplotMock.ctor }))
 vi.mock('uplot/dist/uPlot.min.css', () => ({}))
 
-import { ECGStreamingChart } from '../components/ECGVisualization/ECGStreamingChart'
+import { ECGStreamingChart, buildOptions } from '../components/ECGVisualization/ECGStreamingChart'
 
 const batch = (start: number, count: number): ECGPoint[] =>
   Array.from({ length: count }, (_, i) => ({ timestamp: (start + i) / 500, value: Math.sin(start + i) }))
@@ -58,5 +58,30 @@ describe('ECGStreamingChart', () => {
     unmount()
 
     expect(uplotMock.destroy).toHaveBeenCalledTimes(1)
+  })
+
+  describe('compact options (phone strip)', () => {
+    it('hides the legend and the axis titles so the trace gets the height', () => {
+      const options = buildOptions(330, 120, true, true, true)
+      expect(options.legend?.show).toBe(false)
+      expect(options.axes?.[0].label).toBeUndefined()
+      expect(options.axes?.[1].label).toBeUndefined()
+      // While live the x axis only keeps a thin margin (no moving tick values)
+      expect(options.axes?.[0].size).toBe(6)
+    })
+
+    it('keeps the legend and axis titles on desktop', () => {
+      const options = buildOptions(610, 200, true, true)
+      expect(options.legend?.show).toBe(true)
+      expect(options.axes?.[0].label).toBe('Time (s)')
+      expect(options.axes?.[1].label).toBe('Voltage (mV)')
+      expect(options.axes?.[0].size).toBeUndefined()
+    })
+
+    it('recreates the chart when switching to the compact layout', () => {
+      const { rerender } = render(<ECGStreamingChart data={batch(0, 50)} />)
+      rerender(<ECGStreamingChart data={batch(0, 50)} compact />)
+      expect(uplotMock.ctor).toHaveBeenCalledTimes(2)
+    })
   })
 })

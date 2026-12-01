@@ -93,4 +93,13 @@ describe('PointDataDisplay', () => {
     render(<PointDataDisplay point={lowVoltagePoint} />)
     expect(screen.getByText('0.25 mV')).toBeInTheDocument()
   })
+
+  it('compact (phone): shows the three coordinates on one row', () => {
+    render(<PointDataDisplay point={mockPoint} compact />)
+
+    expect(screen.getByText('x y z:')).toBeInTheDocument()
+    expect(screen.getByText('1.23 · -0.45 · 0.67')).toBeInTheDocument()
+    expect(screen.getByText('3.45 mV')).toBeInTheDocument()
+    expect(screen.queryByText('x:')).not.toBeInTheDocument()
+  })
 })

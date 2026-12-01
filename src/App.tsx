@@ -7,9 +7,14 @@ import { ECGDisplay } from './components/ECGVisualization/ECGDisplay'
 import { useECGStreamingSimulator } from './hooks/useECGStreamingSimulator'
 import { generateECGData } from './utils/ecgGenerator'
 import { ECG_STREAMING_CONFIG } from './constants/ecgStreamingConfig'
+import { useIsMobile, useIsTouch } from './hooks/useMediaQuery'
 import './App.css'
 
 function App() {
+  // Phone layout below the breakpoint; on touch screens a tap replaces hover
+  const isMobile = useIsMobile()
+  const isTouch = useIsTouch()
+
   // Use custom hook to manage point selection, hover, and pinning states
   // This separates business logic from presentation
   const {
@@ -21,7 +26,7 @@ function App() {
     handlePinPoint,
     handleDeselectPoint,
     handleUnpinPoint,
-  } = usePointSelection()
+  } = usePointSelection({ hoverEnabled: !isTouch })
 
   // Generate ECG dataset once
   const ecgDataset = useMemo(() => {
@@ -67,16 +72,36 @@ function App() {
         onStop={ecgStopStreaming}
         onReset={ecgResetStream}
         maxBufferSize={streamConfig.bufferMaxSize}
+        compact={isMobile}
       />
-      <CoordinatesDisplay
-        point={selectedPoint}
-        onPin={handlePinPoint}
-        onDeselect={handleDeselectPoint}
-      />
-      <PinnedPointsDisplay
-        pinnedPoints={pinnedPoints}
-        onUnpin={handleUnpinPoint}
-      />
+      {isMobile ? (
+        // Phone: pinned chips above the point's bottom sheet, both at the bottom of the screen
+        <div className="mobile-bottom">
+          <PinnedPointsDisplay
+            pinnedPoints={pinnedPoints}
+            onUnpin={handleUnpinPoint}
+            variant="chips"
+          />
+          <CoordinatesDisplay
+            point={selectedPoint}
+            onPin={handlePinPoint}
+            onDeselect={handleDeselectPoint}
+            variant="sheet"
+          />
+        </div>
+      ) : (
+        <>
+          <CoordinatesDisplay
+            point={selectedPoint}
+            onPin={handlePinPoint}
+            onDeselect={handleDeselectPoint}
+          />
+          <PinnedPointsDisplay
+            pinnedPoints={pinnedPoints}
+            onUnpin={handleUnpinPoint}
+          />
+        </>
+      )}
     </div>
   )
 }
