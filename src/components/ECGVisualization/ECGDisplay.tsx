@@ -19,6 +19,8 @@ interface ECGDisplayProps {
   maxBufferSize: number;
   /** Phone layout: full-width strip, controls in the header row, chart sized to the screen */
   compact?: boolean;
+  /** Phone layout only: content shown right under the strip (the tissue legend) */
+  below?: React.ReactNode;
 }
 
 export const ECGDisplay: React.FC<ECGDisplayProps> = ({
@@ -29,7 +31,8 @@ export const ECGDisplay: React.FC<ECGDisplayProps> = ({
   onStop,
   onReset,
   maxBufferSize,
-  compact = false
+  compact = false,
+  below
 }) => {
   const bufferSize = buffer.length;
   const [isMinimized, setIsMinimized] = useState(false);
@@ -54,16 +57,23 @@ export const ECGDisplay: React.FC<ECGDisplayProps> = ({
     };
 
     return (
+      // Fixed column: the white strip, then whatever goes under it (the tissue legend),
+      // so that content follows the strip's height, minimized or not
+      <div style={{
+        position: 'fixed',
+        top: `${COMPACT_PADDING_PX}px`,
+        left: `${COMPACT_PADDING_PX}px`,
+        right: `${COMPACT_PADDING_PX}px`,
+        zIndex: 100,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: `${COMPACT_PADDING_PX}px`,
+      }}>
       <div
         ref={containerRef}
         data-testid="ecg-monitor"
         data-layout="compact"
         style={{
-          position: 'fixed',
-          top: `${COMPACT_PADDING_PX}px`,
-          left: `${COMPACT_PADDING_PX}px`,
-          right: `${COMPACT_PADDING_PX}px`,
-          zIndex: 100,
           background: 'rgba(255, 255, 255, 0.97)',
           borderRadius: '8px',
           padding: `${COMPACT_PADDING_PX}px`,
@@ -153,6 +163,8 @@ export const ECGDisplay: React.FC<ECGDisplayProps> = ({
             </div>
           </>
         )}
+      </div>
+      {below}
       </div>
     );
   }

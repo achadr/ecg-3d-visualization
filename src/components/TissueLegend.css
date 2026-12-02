@@ -1,0 +1,71 @@
+.tissue-legend {
+  color: #dddddd;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.82);
+  border: 1px solid #333;
+  border-radius: 6px;
+}
+
+.tissue-legend ul,
+.tissue-legend-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tissue-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+/* Desktop: bottom-left panel (the pinned panels stack from the top left) */
+.tissue-legend-panel {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 900;
+  padding: 8px 12px;
+  line-height: 1.8;
+}
+
+.tissue-legend-title {
+  color: #aaaaaa;
+}
+
+/* Phone: one line under the ECG strip */
+.tissue-legend-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+}
+
+.tissue-legend-row li {
+  white-space: nowrap;
+}
+
+.tissue-legend-row .tissue-dot {
+  margin-right: 4px;
+}
+
+.tissue-legend-unit {
+  color: #aaaaaa;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

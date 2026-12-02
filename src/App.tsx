@@ -1,6 +1,9 @@
 import { usePointSelection } from './hooks/usePointSelection'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import Scene3D from './components/Scene3D'
+import TissueLegend from './components/TissueLegend'
+import FirstVisitHint from './components/FirstVisitHint'
+import { useFirstVisitHint } from './hooks/useFirstVisitHint'
 import CoordinatesDisplay from './components/CoordinatesDisplay'
 import PinnedPointsDisplay from './components/PinnedPointsDisplay'
 import { ECGDisplay } from './components/ECGVisualization/ECGDisplay'
@@ -27,6 +30,12 @@ function App() {
     handleDeselectPoint,
     handleUnpinPoint,
   } = usePointSelection({ hoverEnabled: !isTouch })
+
+  // First-visit hint: hidden for good after ✕ or once the visitor has selected a point
+  const { visible: hintVisible, dismiss: dismissHint } = useFirstVisitHint()
+  useEffect(() => {
+    if (selectedPoint && hintVisible) dismissHint()
+  }, [selectedPoint, hintVisible, dismissHint])
 
   // Generate ECG dataset once
   const ecgDataset = useMemo(() => {
@@ -74,10 +83,12 @@ function App() {
         onReset={ecgResetStream}
         maxBufferSize={streamConfig.bufferMaxSize}
         compact={isMobile}
+        below={<TissueLegend variant="row" />}
       />
       {isMobile ? (
-        // Phone: pinned chips above the point's bottom sheet, both at the bottom of the screen
+        // Phone: hint, pinned chips and the point's bottom sheet, stacked at the bottom of the screen
         <div className="mobile-bottom">
+          {hintVisible && <FirstVisitHint touch={isTouch} variant="inline" onDismiss={dismissHint} />}
           <PinnedPointsDisplay
             pinnedPoints={pinnedPoints}
             onUnpin={handleUnpinPoint}
@@ -101,6 +112,8 @@ function App() {
             pinnedPoints={pinnedPoints}
             onUnpin={handleUnpinPoint}
           />
+          <TissueLegend />
+          {hintVisible && <FirstVisitHint touch={isTouch} onDismiss={dismissHint} />}
         </>
       )}
     </div>

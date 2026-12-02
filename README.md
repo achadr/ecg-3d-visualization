@@ -31,8 +31,9 @@ The ECG chart got the same treatment: it is updated in place instead of being re
 - **60 fps** for the 3D view and the ECG together
 - **500 Hz** ECG: batches of 50 samples every 100 ms, kept in a 2-second ring buffer (no memory growth)
 - **Works on a phone**: below 768 px the ECG becomes a full-width strip, point details open in a bottom sheet, and pinned points become chips. On touch screens a tap selects (and freezes) the nearest point within 22 px of the finger, since there is no hover and a point is only about 6 px wide.
-- **138 unit tests** (Vitest) on the business logic: point generation, tissue classification, voltage-to-colour, streaming, point selection, phone layout and touch
-- **3 tissue types** by voltage: scar (< 0.5 mV), border zone (0.5–1.5 mV), healthy (≥ 1.5 mV)
+- **156 unit tests** (Vitest) on the business logic: point generation, tissue classification, voltage-to-colour, streaming, point selection, phone layout and touch
+- **3 tissue types** by voltage: scar (< 0.5 mV), border zone (0.5–1.5 mV), healthy (≥ 1.5 mV), explained by an on-screen legend
+- **First-visit hint** on how to use the points (hover, click, pin; "tap" on touch), dismissed with ✕ or by a first selection and remembered in `localStorage`
 
 ## What I'd do next
 
