@@ -17,7 +17,7 @@ A React prototype for medical visualization: a 3D cloud of electrophysiology poi
 - Vitest 4.0.7
 - React Testing Library 16.3.0
 - Happy-DOM 20.0.10
-- 138 unit tests
+- 156 unit tests
 
 ## Architecture
 
@@ -293,9 +293,14 @@ Two media queries drive it (`src/constants/layout.ts`, `src/hooks/useMediaQuery.
 
 The desktop layout is unchanged.
 
+## Legend and first-visit hint
+
+- **Tissue legend** (`TissueLegend`): the 3 tissue types with their colour and voltage range. `getTissueLegend()` builds it from the same constants as `getColorFromVoltage` (`COLOR_*`, `VOLTAGE_THRESHOLD_*`), so the legend cannot disagree with the points. Desktop: a panel at the bottom left (the pinned panels stack from the top left). Phone: one line right under the ECG strip, passed to `ECGDisplay` as `below` so it follows the strip when it is minimized.
+- **First-visit hint** (`FirstVisitHint`, `useFirstVisitHint`): "Hover a point to freeze it · click to select · pin to compare" with a mouse, "Tap a point to select it · pin to compare" on touch. Desktop: bottom centre. Phone: at the bottom, above the chips and the sheet. It is dismissed by its ✕ or by the first point selection, and the choice is saved in `localStorage` (`ecg3d.hintDismissed`), so it stays hidden after a reload. If storage is blocked, it hides for the current visit only.
+
 ## Tests
 
-138 tests covering:
+156 tests covering:
 - Point selection, including touch (32 tests)
 - Data generation (24 tests)
 - Streaming hook (11 tests)
@@ -308,7 +313,9 @@ The desktop layout is unchanged.
 - Camera fit (4 tests)
 - `useElementWidth`, including an element that appears later (4 tests)
 - ECG chart, including the compact phone options (6 tests)
-- `App`: phone vs desktop layout, tap, pin and deselect through the whole app, tap-to-select on touch only (6 tests)
+- `App`: phone vs desktop layout, tap, pin and deselect through the whole app, tap-to-select on touch only, legend and hint on both layouts, hint dismissed by ✕ or a first selection and still hidden after a reload (10 tests)
+- `useFirstVisitHint`: first visit, dismiss, reload, no storage, storage that throws (7 tests)
+- Tissue legend and hint components: tissues with thresholds and colours from the same constants as the points, mouse vs touch text, ✕ (7 tests)
 - Tap selection: tap vs drag, nearest point within the radius, screen projection (11 tests)
 
 ### Coverage report

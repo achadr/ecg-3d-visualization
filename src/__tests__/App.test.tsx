@@ -3,6 +3,7 @@ import { render, screen, act, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ElectrophysiologyPoint } from '../types/electrophysiology'
 import { MOBILE_MEDIA_QUERY, TOUCH_MEDIA_QUERY } from '../constants/layout'
+import { HINT_TEXT_MOUSE, HINT_TEXT_TOUCH } from '../constants/onboarding'
 
 // uPlot draws on a <canvas>, which the test DOM cannot do
 vi.mock('uplot', () => ({
@@ -54,6 +55,7 @@ describe('App layout', () => {
 
   afterEach(() => {
     window.matchMedia = original
+    localStorage.clear()
   })
 
   it('desktop: centred ECG monitor and the floating point panel', () => {
@@ -115,5 +117,54 @@ describe('App layout', () => {
     mockMedia([])
     render(<App />)
     expect(scene.props.tapToSelect).toBe(false)
+  })
+})
+
+describe('App legend and first-visit hint', () => {
+  const original = window.matchMedia
+
+  afterEach(() => {
+    window.matchMedia = original
+    localStorage.clear()
+  })
+
+  it('desktop: legend panel and the mouse hint on a first visit', () => {
+    mockMedia([])
+    const { container } = render(<App />)
+    expect(container.querySelector('.tissue-legend-panel')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(HINT_TEXT_MOUSE)
+  })
+
+  it('phone: legend row under the ECG strip and the touch hint at the bottom', () => {
+    mockMedia([MOBILE_MEDIA_QUERY, TOUCH_MEDIA_QUERY])
+    const { container } = render(<App />)
+    const legend = screen.getByRole('list', { name: 'Tissue by voltage' })
+    expect(legend).toHaveClass('tissue-legend-row')
+    // Right after the strip, in the same fixed column
+    expect(screen.getByTestId('ecg-monitor').nextElementSibling).toBe(legend)
+    expect(container.querySelector('.mobile-bottom')).toContainElement(screen.getByRole('status'))
+    expect(screen.getByRole('status')).toHaveTextContent(HINT_TEXT_TOUCH)
+  })
+
+  it('✕ hides the hint, and it stays hidden after a reload', async () => {
+    mockMedia([])
+    const first = render(<App />)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Dismiss hint' }))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    first.unmount()
+
+    render(<App />)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('selecting a first point hides the hint for good', () => {
+    mockMedia([])
+    const first = render(<App />)
+    act(() => scene.props.onSelectPoint?.(point))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    first.unmount()
+
+    render(<App />)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
